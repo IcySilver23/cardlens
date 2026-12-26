@@ -4,6 +4,10 @@ CardLens is a mobile app and local server that reads a Pokémon card lot from a 
 
 Built with Expo SDK 58 (React Native + TypeScript) in `mobile/` and Python FastAPI in `server/`. OCR and artwork matching run locally. A paid vision model is optional.
 
+- GitHub repo: https://github.com/IcySilver23/cardlens
+- Project site (GitHub Pages): https://icysilver23.github.io/cardlens/
+- The GitHub Pages site is a static project page. For the live analyzer on your phone, serve the web build from the CardLens server (see **Website on your phone** below) or deploy the included Dockerfile.
+
 ## Features
 
 - **One input, the link:** paste a Facebook Marketplace link. CardLens reads the public listing preview, collects its photos and asking price, and starts the full analysis by itself. No buttons or extra fields are needed. The server endpoint is `POST /api/analyze-link`.

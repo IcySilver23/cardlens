@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardLens — Paste the link. Get the offer.</title>
+  <meta name="description" content="CardLens reads a Pokémon card lot from a Facebook Marketplace link, finds every card and sealed product, values the lot, and tells you what to offer.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5c542'/%3E%3Cpath d='M36 8 16 36h13l-3 20 22-30H35z' fill='%230a0c10'/%3E%3C/svg%3E">
+  <style>
+    :root { color-scheme: dark; --bg: #080a0f; --panel: #11151f; --line: #263044; --text: #f5f7fb; --muted: #a9b4c7; --gold: #f5c542; --blue: #5eb8ff; --green: #63dc9a; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    a { color: inherit; }
+    .wrap { width: min(980px, 100% - 40px); margin: 0 auto; }
+    header { padding: 22px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--gold); color: #0a0c10; font-size: 24px; font-weight: 900; }
+    .brand b { display: block; font-size: 22px; letter-spacing: -.02em; line-height: 1.1; }
+    .brand span { color: var(--muted); font-size: 10px; letter-spacing: .16em; font-weight: 700; }
+    .gh { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 600; background: #0e121a; }
+    .gh:hover { border-color: var(--gold); color: var(--gold); }
+    main { padding: 28px 0 56px; }
+    .eyebrow { color: var(--gold); font-weight: 800; font-size: 12px; letter-spacing: .15em; margin: 0 0 10px; }
+    h1 { margin: 0; font-size: clamp(40px, 9vw, 76px); line-height: .98; letter-spacing: -.045em; }
+    h1 em { font-style: normal; color: var(--gold); display: block; }
+    .lead { margin: 22px 0 0; max-width: 660px; color: #c8d1df; font-size: clamp(17px, 2.4vw, 20px); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 14px; text-decoration: none; font-weight: 700; border: 1px solid var(--line); background: var(--panel); }
+    .btn.primary { background: var(--gold); color: #0a0c10; border-color: var(--gold); }
+    .btn:hover { filter: brightness(1.06); }
+    section { margin-top: 44px; }
+    h2 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -.03em; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 18px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+    .steps { display: grid; gap: 14px; counter-reset: step; }
+    .step { display: flex; gap: 14px; align-items: flex-start; }
+    .step:before { counter-increment: step; content: counter(step); flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(245,197,66,.14); color: var(--gold); font-weight: 800; }
+    .step b { display: block; }
+    .step p { margin: 2px 0 0; color: var(--muted); }
+    .addr { display: inline-block; padding: 2px 7px; border-radius: 6px; background: #0a0d13; border: 1px solid var(--line); color: var(--blue); font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+    pre { margin: 12px 0 0; padding: 14px; overflow-x: auto; border-radius: 12px; background: #080b10; border: 1px solid var(--line); color: #dbe5f3; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .note { margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(94,184,255,.09); border: 1px solid rgba(94,184,255,.3); color: #bfe2ff; font-size: 14px; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+    .card .ico { font-size: 22px; }
+    .card h3 { margin: 8px 0 4px; font-size: 17px; letter-spacing: -.01em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .tag { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tag span { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    footer { border-top: 1px solid var(--line); padding: 22px 0 34px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    footer a { color: var(--text); }
+    @media (min-width: 720px) { header { padding-top: 30px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">
+        <span class="mark" aria-hidden="true">ϟ</span>
+        <span><b>CardLens</b><span>MARKETPLACE LOT ANALYZER</span></span>
+      </a>
+      <a class="gh" href="https://github.com/IcySilver23/cardlens">GitHub repo ↗</a>
+    </header>
+
+    <main>
+      <p class="eyebrow">POKÉMON CARD LOTS · FACEBOOK MARKETPLACE</p>
+      <h1>Paste the link.<em>Get the offer.</em></h1>
+      <p class="lead">CardLens opens a Marketplace listing, collects the photos, finds every card and sealed product, checks real prices, removes repeats, and tells you what to pay. No guessing. No fake values.</p>
+      <div class="actions">
+        <a class="btn primary" href="#phone">Use it on your phone</a>
+        <a class="btn" href="https://github.com/IcySilver23/cardlens#readme">Read the docs</a>
+      </div>
+      <div class="tag">
+        <span>21,439 English printings</span>
+        <span>4,145 sealed products</span>
+        <span>Local OCR + art match</span>
+        <span>No API keys needed</span>
+      </div>
+
+      <section id="phone">
+        <h2>Use CardLens on your phone</h2>
+        <p class="sub">GitHub Pages hosts this static page only. The analysis server needs Python, so run it on your computer and open it from your phone on the same Wi-Fi.</p>
+        <div class="panel steps">
+          <div class="step">
+            <div>
+              <b>Start the CardLens server on your computer</b>
+              <p>From the project folder, build the web app once and run the server on all network interfaces:</p>
+<pre>cd mobile
+npx expo install
+npx expo export --platform web --output-dir dist
+cd ../server
+../.venv/Scripts/python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8790</pre>
+              <p>Or use Docker: <span class="addr">docker run --rm -p 8790:8790 cardlens</span></p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <b>Open the site on your phone</b>
+              <p>Connect your phone to the same Wi-Fi and open <span class="addr">http://&lt;your-computer-IP&gt;:8790</span> (for example <span class="addr">http://192.168.1.20:8790</span>). The page and API share one address, so there are no server URL or HTTPS mixed-content problems.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <b>Share a link or add screenshots</b>
+              <p>Paste a Marketplace link and the analysis starts by itself. If Facebook blocks the link, add screenshots or a short video and tap <b>Analyze my photos</b>.</p>
+            </div>
+          </div>
+        </div>
+        <p class="note">Want the phone Share sheet shortcut? Build the Android development app from the repo (<span class="addr">cd mobile &amp;&amp; npm run android</span>) or use EAS Build. GitHub Pages cannot host the Python analysis server; to get a public HTTPS site, deploy the included Dockerfile / <span class="addr">render.yaml</span> to a container host and open that URL.</p>
+      </section>
+
+      <section>
+        <h2>What it does</h2>
+        <p class="sub">Built for messy Marketplace lots, binders, sealed boxes and real offer math.</p>
+        <div class="grid">
+          <article class="card"><div class="ico">🔗</div><h3>One input: the link</h3><p>Paste a Marketplace link. CardLens reads the public preview, collects its photos and asking price, and starts the full analysis.</p></article>
+          <article class="card"><div class="ico">🃏</div><h3>Cards and sealed products</h3><p>Finds cards in binders, piles and angled shots. Recognizes boxes, ETBs, binder collections, tins and bundles from packaging text and product art.</p></article>
+          <article class="card"><div class="ico">🎯</div><h3>No guess values</h3><p>A weak match never shows a dollar amount. Values appear only after a card passes the match threshold or you confirm it.</p></article>
+          <article class="card"><div class="ico">🧮</div><h3>Offer math that makes sense</h3><p>Market value, realistic resale, selling fees, net value, profit, ROI, recommended offer, opening offer and walk-away price.</p></article>
+          <article class="card"><div class="ico">🔁</div><h3>Repeat detection</h3><p>Cards seen in several photos count once. Two real copies in the same photo count twice. Weaker cross-photo matches are flagged.</p></article>
+          <article class="card"><div class="ico">🔒</div><h3>Runs on your server</h3><p>OCR, art matching and prices run locally on your CardLens server. A paid vision model is optional and off by default.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>CardLens — Pokémon card lot analyzer. Prices are research estimates, not a guarantee.</span>
+      <span><a href="https://github.com/IcySilver23/cardlens">Source on GitHub</a></span>
+    </footer>
+  </div>
+</body>
+</html>
