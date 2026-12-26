@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local config and runtime data
+.env
+server/data/
+server/demo_assets/*.err
+
+# Local Freebuff project metadata
+.freebuff/
+
+# Node / Expo
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/expo-env.d.ts
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

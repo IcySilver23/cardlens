@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "CardLens",
+    "slug": "cardlens",
+    "version": "1.0.0",
+    "scheme": "cardlens",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#080C11",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cardlens.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "CardLens needs access to your photos so you can pick listing pictures and videos to analyze.",
+        "NSCameraUsageDescription": "CardLens can use your camera to photograph cards in a Marketplace listing."
+      }
+    },
+    "android": {
+      "package": "com.cardlens.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#080C11",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CardLens needs access to your photos so you can pick listing pictures and videos to analyze.",
+          "cameraPermission": "CardLens can use your camera to photograph cards in a Marketplace listing."
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosShareExtensionName": "CardLensShare",
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+            "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
+            "NSExtensionActivationSupportsImageWithMaxCount": 12,
+            "NSExtensionActivationSupportsMovieWithMaxCount": 1
+          },
+          "androidIntentFilters": ["text/*", "image/*", "video/*"],
+          "androidMultiIntentFilters": ["image/*", "video/*"]
+        }
+      ]
+    ]
+  }
+}

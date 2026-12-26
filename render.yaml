@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: cardlens
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/status
+    autoDeploy: true
+    envVars:
+      - key: CARDLENS_EMBEDDINGS
+        value: "0" # Free instances have little RAM. Set to "1" on a 2 GB plan to enable CLIP art matching.

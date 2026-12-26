@@ -1,0 +1,25 @@
+{
+  "title": "Pok\u00e9mon binder lot \u2014 vintage holos + 151 hits",
+  "listing_url": "https://www.facebook.com/marketplace/item/demo",
+  "listing_price": 350.0,
+  "shipping_cost": 15.0,
+  "photos": [
+    "demo_1.jpg",
+    "demo_2.jpg"
+  ],
+  "cards_photo_1": [
+    "base1-2",
+    "base1-10",
+    "base1-58",
+    "sv03.5-006",
+    "sv03.5-151",
+    "swsh4-25"
+  ],
+  "cards_photo_2": [
+    "sv03.5-199",
+    "sv03.5-198",
+    "base1-2",
+    "sv03.5-006"
+  ],
+  "note": "Synthetic listing photos built from public TCGdex reference scans. For testing and demo only."
+}
