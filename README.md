@@ -5,8 +5,7 @@ CardLens is a mobile app and local server that reads a Pokémon card lot from a 
 Built with Expo SDK 58 (React Native + TypeScript) in `mobile/` and Python FastAPI in `server/`. OCR and artwork matching run locally. A paid vision model is optional.
 
 - GitHub repo: https://github.com/IcySilver23/cardlens
-- Project site (GitHub Pages): https://icysilver23.github.io/cardlens/
-- The GitHub Pages site is a static project page. For the live analyzer on your phone, serve the web build from the CardLens server (see **Website on your phone** below) or deploy the included Dockerfile.
+- CardLens runs on your own computer. For use in a phone browser on the same Wi-Fi, serve the web build from the CardLens server (see **Website on your phone** below).
 
 ## Features
 
@@ -101,7 +100,7 @@ To use a real phone on the same Wi-Fi:
 
 `GET /api/status` shows whether the catalog, sealed products, OCR, embeddings and optional vision AI are ready. Sealed product data and prices come from TCGCSV (free, no key) and sync automatically at server start when older than 7 days; the cache lives in the same SQLite file.
 
-### 3. Website on your phone (one server) and public hosting
+### 3. Website on your phone (one server)
 
 The FastAPI server can host the exported web app at the same address as the API. This lets you use CardLens in a phone browser without installing the APK and without mixed-content errors (an HTTPS page cannot call an HTTP API on your computer).
 
@@ -114,14 +113,7 @@ cd ../server
 
 Open `http://<your-computer-LAN-IP>:8790` on a phone on the same Wi-Fi. When `mobile/dist/index.html` exists (or `CARDLENS_WEB_DIR` points to an export), the server serves the site at `/`, keeps API routes under `/api`, and returns `index.html` for app routes such as `/results/<id>`. A production web build uses its own origin for API calls; the Expo dev server on port 8081 still defaults to `http://127.0.0.1:8790`.
 
-Docker (web build plus API in one image):
-
-```bash
-docker build -t cardlens .
-docker run --rm -p 8790:8790 cardlens
-```
-
-The image copies `server/seed/cardlens.sqlite3` (catalog and sealed products) to `server/data/` and serves the exported web app on port 8790 (or `$PORT`). Uploads, analyses, reference images and downloaded models are temporary inside the container. The repo includes `render.yaml` for a Render Blueprint / Web Service with this Dockerfile; the free plan runs with `CARDLENS_EMBEDDINGS=0` (OCR, prices and offers work without CLIP art matching), and a 2 GB plan can set `CARDLENS_EMBEDDINGS=1`.
+This local setup needs no external server or container host. The phone must be on the same Wi-Fi as the computer, and the computer must be on while you use CardLens.
 
 ### Demo
 
@@ -209,6 +201,5 @@ Copy `.env.example` to `.env` at the repository root for optional server setting
 - Shared screenshot on Android: sent `SEND image/jpeg` with a Gallery content URI while the results screen was open. CardLens returned to Home, showed "1 shared photo added. Tap Analyze my photos to start.", and after **Analyze my photos** completed the job: 4 counted cards from 1 photo, $634.38 market value, suggested offer $285, and "Asking price needed" because no price was entered.
 - Fixed during the Android test: **Analyze my photos** after a share failed with "Unsupported FormDataPart implementation". Photo uploads now use an `expo-file-system` `File` as the `FormData` part. With that change the shared screenshot job ran to completion on the emulator.
 - Not checked on a phone: the share sheet was tested on an Android emulator only, not on a physical phone, and only one screenshot share was sent end to end (the `SEND_MULTIPLE` filter was checked with the package query and helper tests). The iOS share extension was not built because Windows cannot build iOS. The built APK is x86_64 for the emulator, not a release or phone-ABI build.
-- Same-origin web build: `npx expo export --platform web` produced `mobile/dist`; a local FastAPI server on port 8791 with `CARLENS_WEB_DIR` served `/`, returned `index.html` for `/results/abc123`, served the JS bundle with the right content type, returned 404 for unknown `/api/...` and `/files/...` paths, and reported 21,439 cards with OCR ready and embeddings disabled. In the browser, the page loaded with no console errors, called `GET /api/status` on the same origin (the server URL field showed `http://127.0.0.1:8791`), and a demo job reached `/results/...` with offer and photo requests returning 200. The Docker image and Render deploy were not built or tested here (no Docker or Render login on this machine).
-- GitHub repo and Pages: the repo is public at https://github.com/IcySilver23/cardlens and the static project site at https://icysilver23.github.io/cardlens/ returned 200 with the CardLens page after the Pages build finished. The Pages site is a project page, not the Python analyzer.
+- Same-origin web build: `npx expo export --platform web` produced `mobile/dist`; a local FastAPI server on port 8791 with `CARLENS_WEB_DIR` served `/`, returned `index.html` for `/results/abc123`, served the JS bundle with the right content type, returned 404 for unknown `/api/...` and `/files/...` paths, and reported 21,439 cards with OCR ready and embeddings disabled. In the browser, the page loaded with no console errors, called `GET /api/status` on the same origin (the server URL field showed `http://127.0.0.1:8791`), and a demo job reached `/results/...` with offer and photo requests returning 200.
 - Local phone site: the server now runs on `0.0.0.0:8790` with the exported web app in `server/web`. `http://127.0.0.1:8790/` and `http://192.168.1.177:8790/` both returned the HTML page, and `/api/status` reported catalog, sealed products, OCR and embeddings ready. Not checked from a physical phone.
